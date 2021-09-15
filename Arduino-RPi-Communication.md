@@ -1,6 +1,6 @@
 > This is a work in progress. Feedback is more than welcome.
 
-> This document talks about yet to be implemented features. If any changes are made while implementing the bellow features, this document should be changed to reflect how it was implemented.
+> This document talks about yet to be implemented features. If any changes are made while implementing the below features, this document should be changed to reflect how it was implemented.
 
 
 <!-- vim-markdown-toc GFM -->
@@ -29,15 +29,15 @@ Here are the following main goals of the RPi-Arduino communication and the Ardui
 
 ## Communication Stack
 
-There is a few problems that we need the communication stack to solve.
+The communication stack consists of a few components all working together to reliably send messages between the two devices.
 
-First, we'll use serial for the physical link.
+First, we use serial for the physical link.
 
-Second, we need to choose the actual format to send the messages across. For simplicity and flexibility purposes, [Protocol Buffers](https://developers.google.com/protocol-buffers) will be used.
+Second, we need an actual format to send the messages across. For simplicity and flexibility purposes, [Protocol Buffers](https://developers.google.com/protocol-buffers) is used.
 
-Next, we need to have a way to detect errors that would be happening during the transmission. While serial does offer some basic checks with a parity bit, it could be good to have a bit more error checking. Adding a small 32 bit [CRC](https://en.wikipedia.org/wiki/Cyclic_redundancy_check) should be enough for detecting most common errors in the transmission.
+Next, we need to have a way to detect errors that would be happening during the transmission. While serial does offer some basic checks with a parity bit, it could be good to have a bit more error checking. Adding a small 16 bit [CRC](https://en.wikipedia.org/wiki/Cyclic_redundancy_check) should be enough for detecting most common errors in the transmission.
 
-Finally, because serial only send streams of bytes, we need to be able to combine those bytes into packets. For this, we'll use [COBS](https://en.wikipedia.org/wiki/Consistent_Overhead_Byte_Stuffing) to provide packet framing. This allows to use the 0x0 byte to separate each of our packets.
+Finally, because serial only send streams of bytes, we need to be able to combine those bytes into packets. For this, we use [COBS](https://en.wikipedia.org/wiki/Consistent_Overhead_Byte_Stuffing) to provide packet framing. This allows to use the 0x0 byte to separate each of the packets.
 
 All together, here is how the communication stack looks:
 ![](images/Arduino_Comm_Stack.png)

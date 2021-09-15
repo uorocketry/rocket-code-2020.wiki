@@ -8,7 +8,7 @@
 * [Overview](#overview)
         * [Goals](#goals)
 * [Communication](#communication)
-        * [Stack](#stack)
+        * [Communication Stack](#communication-stack)
         * [Messages](#messages)
 * [Implementation](#implementation)
 
@@ -27,7 +27,7 @@ Here are the following main goals of the RPi-Arduino communication and the Ardui
 
 # Communication
 
-## Stack
+## Communication Stack
 
 There is a few problems that we need the communication stack to solve.
 
@@ -40,10 +40,10 @@ Next, we need to have a way to detect errors that would be happening during the 
 Finally, because serial only send streams of bytes, we need to be able to combine those bytes into packets. For this, we'll use [COBS](https://en.wikipedia.org/wiki/Consistent_Overhead_Byte_Stuffing) to provide packet framing. This allows to use the 0x0 byte to separate each of our packets.
 
 All together, here is how the communication stack looks:
-[](images/Arduino_Comm_Stack.png)
+![](images/Arduino_Comm_Stack.png)
 
 Or, another way to look at it:
-[](images/Arduino_Comm_Stack(1).png)
+![](images/Arduino_Comm_Stack_2.png)
 
 ## Messages
 

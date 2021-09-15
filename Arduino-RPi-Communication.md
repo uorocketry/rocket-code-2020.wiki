@@ -9,8 +9,13 @@
         * [Goals](#goals)
 * [Communication](#communication)
         * [Communication Stack](#communication-stack)
-        * [Messages](#messages)
-* [Implementation](#implementation)
+        * [Protobuf Messages](#protobuf-messages)
+                * [ArduinoIn](#arduinoin)
+                        * [Ping](#ping)
+                        * [Servo](#servo)
+                        * [Digital](#digital)
+                * [ArduinoOut](#arduinoout)
+                        * [Acknowledgement](#acknowledgement)
 
 <!-- vim-markdown-toc -->
 
@@ -45,7 +50,34 @@ All together, here is how the communication stack looks:
 Or, another way to look at it:
 ![](images/Arduino_Comm_Stack_2.png)
 
-## Messages
+## Protobuf Messages
 
-# Implementation
+Please look at the repo (**add repo link here once it is created**) for the latest Protobuf definitions. This section will simply go over the major aspects of the messages.
 
+### ArduinoIn
+
+The `ArduinoIn` message encapsulates any messages sent from the RPi to the Arduino. It consists of two fields:
+  - `messageId`: A randomly generated id which will allow the Arduino to send a confirmation back to the RPi to confirm the message has been received. Also allows the Arduino to ignore message it already received..
+  - `data`: A `oneof` field containing the actual message to be sent across. It could be a ping, a command to set a servo to a certain value, etc.
+
+The Arduino will sent an acknowledgement message for every message it receives. While this may not be strictly needed for all messages (say a ping), it simplifies the whole protocol.
+
+#### Ping
+The RPi sends a ping message every second to the Arduino. If the Arduino doesn't receive a ping for 10 seconds, it will fall back to a safe configuration.
+
+> Should the Arduino switch back to the previous configuration if the RPi starts sending again pings?
+
+#### Servo
+The RPi needs to first send a `ServoInit` message to the Arduino. This will initialize the servos and also contains the safe value to fallback to. `ServoControl` messages are used to control the initialized servo.
+
+#### Digital
+The RPi needs to first send a `DigitalInit` message to the Arduino. This will initialize the digital pin and also contains the safe value to fallback to. `DigitalControl` messages are used to control the initialized digital pins.
+
+
+### ArduinoOut
+
+The `ArduinoOut` message encapsulates any messages sent from the Arduino to the RPi. It only consist of one field:
+  - `data`: A `oneof` field containing the actual message to be sent across.
+
+#### Acknowledgement
+The `ACK` message is sent for every message the Arduino receives. It only data it contains is the `messageId` of the received message. 
